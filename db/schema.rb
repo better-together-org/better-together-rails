@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_24_152302) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_200654) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -396,7 +396,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_152302) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.uuid "platform_id", null: false
-    t.uuid "plan_id", null: false
     t.string "beneficiary_type", null: false
     t.uuid "beneficiary_id", null: false
     t.uuid "pay_subscription_id"
@@ -405,13 +404,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_152302) do
     t.datetime "starts_at", null: false
     t.datetime "ends_at"
     t.datetime "grace_ends_at"
+    t.uuid "product_id", null: false
+    t.integer "quantity", default: 1, null: false
     t.index ["beneficiary_type", "beneficiary_id"], name: "idx_bt_billing_entitlements_beneficiary"
     t.index ["id", "platform_id"], name: "idx_bt_billing_entitlements_id_platform", unique: true
-    t.index ["order_id"], name: "idx_bt_billing_entitlements_order", unique: true, where: "(order_id IS NOT NULL)"
+    t.index ["order_id", "product_id"], name: "idx_bt_billing_entitlements_order_product", unique: true, where: "((order_id IS NOT NULL) AND (product_id IS NOT NULL))"
     t.index ["pay_subscription_id"], name: "idx_bt_billing_entitlements_subscription", unique: true, where: "(pay_subscription_id IS NOT NULL)"
-    t.index ["plan_id"], name: "idx_bt_billing_entitlements_plan"
-    t.index ["platform_id", "beneficiary_type", "beneficiary_id", "plan_id"], name: "idx_bt_billing_entitlements_one_live", unique: true, where: "((status)::text = ANY ((ARRAY['active'::character varying, 'grace'::character varying])::text[]))"
+    t.index ["platform_id", "beneficiary_type", "beneficiary_id", "product_id"], name: "idx_bt_billing_entitlements_one_live", unique: true, where: "(((status)::text = ANY ((ARRAY['active'::character varying, 'grace'::character varying])::text[])) AND (pay_subscription_id IS NOT NULL))"
     t.index ["platform_id"], name: "idx_bt_billing_entitlements_platform"
+    t.index ["product_id"], name: "idx_bt_billing_entitlements_product"
     t.check_constraint "(pay_subscription_id IS NOT NULL) <> (order_id IS NOT NULL)", name: "chk_bt_billing_entitlements_one_source"
   end
 
@@ -456,6 +457,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_152302) do
     t.index ["processing_status"], name: "idx_bt_billing_events_processing_status"
     t.index ["processor", "event_id"], name: "idx_bt_billing_events_processor_event", unique: true
     t.index ["subject_type", "subject_id"], name: "idx_bt_billing_events_subject"
+  end
+
+  create_table "better_together_billing_grants", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.uuid "platform_id", null: false
+    t.string "kind", null: false
+    t.jsonb "parameters", default: {}, null: false
+    t.integer "position", default: 0, null: false
+    t.uuid "product_id", null: false
+    t.index ["id", "platform_id"], name: "idx_bt_billing_plan_grants_id_platform", unique: true
+    t.index ["platform_id"], name: "idx_bt_billing_plan_grants_platform"
+    t.index ["product_id"], name: "idx_bt_billing_plan_grants_product"
   end
 
   create_table "better_together_billing_hosted_accounts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -620,10 +635,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_152302) do
     t.uuid "tax_registration_id"
     t.uuid "billing_address_id"
     t.index ["billing_address_id"], name: "idx_bt_billing_orders_billing_address"
+    t.index ["buyer_id", "created_at"], name: "idx_bt_billing_orders_buyer_created", order: { created_at: :desc }
     t.index ["buyer_id"], name: "idx_bt_billing_orders_buyer"
     t.index ["id", "platform_id"], name: "idx_bt_billing_orders_id_platform", unique: true
     t.index ["on_behalf_of_type", "on_behalf_of_id"], name: "idx_bt_billing_orders_on_behalf_of"
     t.index ["pay_subscription_id"], name: "idx_bt_billing_orders_pay_subscription"
+    t.index ["platform_id", "created_at"], name: "idx_bt_billing_orders_platform_created", order: { created_at: :desc }
     t.index ["platform_id", "number"], name: "idx_bt_billing_orders_number", unique: true
     t.index ["platform_id"], name: "idx_bt_billing_orders_platform"
     t.index ["seller_type", "seller_id"], name: "idx_bt_billing_orders_seller"
@@ -660,73 +677,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_152302) do
     t.index ["status"], name: "idx_bt_billing_payments_status"
   end
 
-  create_table "better_together_billing_plan_add_ons", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+  create_table "better_together_billing_prices", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.integer "lock_version", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.uuid "platform_id", null: false
-    t.uuid "plan_id", null: false
-    t.uuid "add_on_id", null: false
-    t.index ["add_on_id", "plan_id"], name: "idx_bt_billing_plan_add_ons_pair", unique: true
-    t.index ["plan_id"], name: "idx_bt_billing_plan_add_ons_plan"
-  end
-
-  create_table "better_together_billing_plan_grants", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.integer "lock_version", default: 0, null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.uuid "platform_id", null: false
-    t.uuid "plan_id", null: false
-    t.string "kind", null: false
-    t.jsonb "parameters", default: {}, null: false
-    t.integer "position", default: 0, null: false
-    t.index ["id", "platform_id"], name: "idx_bt_billing_plan_grants_id_platform", unique: true
-    t.index ["plan_id", "position"], name: "idx_bt_billing_plan_grants_plan"
-    t.index ["platform_id"], name: "idx_bt_billing_plan_grants_platform"
-  end
-
-  create_table "better_together_billing_plans", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.integer "lock_version", default: 0, null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.uuid "platform_id", null: false
-    t.string "seller_type"
-    t.uuid "seller_id"
-    t.string "identifier", null: false
-    t.string "billing_interval", default: "month", null: false
-    t.integer "interval_count", default: 1, null: false
-    t.integer "grace_days", default: 7, null: false
-    t.integer "renewal_lead_days", default: 14, null: false
+    t.uuid "product_id", null: false
     t.integer "amount_cents", default: 0, null: false
     t.string "currency", null: false
     t.boolean "active", default: true, null: false
-    t.boolean "listed", default: false, null: false
-    t.boolean "restricted_to_members", default: false, null: false
-    t.boolean "restricted_to_subscribers", default: false, null: false
-    t.string "processor"
-    t.string "accepted_payment_methods", default: [], null: false, array: true
+    t.datetime "archived_at"
     t.string "processor_price_id"
-    t.string "processor_product_id"
-    t.boolean "manages_processor_product", default: true, null: false
-    t.string "sync_status", default: "pending", null: false
-    t.string "sync_error"
-    t.datetime "sync_attempted_at"
-    t.datetime "synced_to_processor_at"
-    t.string "latest_processor_event_id"
-    t.jsonb "metadata", default: {}, null: false
-    t.uuid "tax_category_id"
-    t.boolean "add_on", default: false, null: false
-    t.index ["active"], name: "idx_bt_billing_plans_active"
-    t.index ["id", "platform_id"], name: "idx_bt_billing_plans_id_platform", unique: true
-    t.index ["listed"], name: "idx_bt_billing_plans_listed"
-    t.index ["platform_id", "identifier"], name: "idx_bt_billing_plans_platform_identifier", unique: true, where: "(seller_id IS NULL)"
-    t.index ["platform_id", "seller_type", "seller_id", "identifier"], name: "idx_bt_billing_plans_seller_identifier", unique: true, where: "(seller_id IS NOT NULL)"
-    t.index ["platform_id"], name: "idx_bt_billing_plans_platform"
-    t.index ["processor", "processor_price_id"], name: "idx_bt_billing_plans_processor_price", unique: true
-    t.index ["processor", "processor_product_id"], name: "idx_bt_billing_plans_processor_product"
-    t.index ["seller_type", "seller_id"], name: "idx_bt_billing_plans_seller"
-    t.index ["sync_status"], name: "idx_bt_billing_plans_sync_status"
-    t.index ["tax_category_id"], name: "idx_bt_billing_plans_tax_category"
+    t.string "kind", default: "one_time", null: false
+    t.string "interval"
+    t.integer "interval_count", default: 1, null: false
+    t.string "lookup_key"
+    t.index ["id", "platform_id"], name: "idx_bt_billing_prices_id_platform", unique: true
+    t.index ["platform_id", "lookup_key"], name: "idx_bt_billing_prices_lookup_key", unique: true, where: "(lookup_key IS NOT NULL)"
+    t.index ["platform_id"], name: "idx_bt_billing_prices_platform"
+    t.index ["product_id"], name: "idx_bt_billing_prices_product"
   end
 
   create_table "better_together_billing_processor_settings", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -750,6 +719,42 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_152302) do
     t.index ["platform_id", "seller_type", "seller_id", "processor"], name: "idx_bt_billing_proc_settings_seller_method", unique: true, where: "(seller_id IS NOT NULL)"
     t.index ["platform_id"], name: "idx_bt_billing_proc_settings_platform"
     t.index ["seller_type", "seller_id"], name: "idx_bt_billing_proc_settings_seller"
+  end
+
+  create_table "better_together_billing_products", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.uuid "platform_id", null: false
+    t.string "seller_type"
+    t.uuid "seller_id"
+    t.string "identifier", null: false
+    t.string "type", default: "BetterTogether::Billing::Product", null: false
+    t.boolean "active", default: true, null: false
+    t.boolean "listed", default: false, null: false
+    t.boolean "restricted_to_members", default: false, null: false
+    t.boolean "restricted_to_subscribers", default: false, null: false
+    t.uuid "tax_category_id"
+    t.string "lifetime", default: "until_used", null: false
+    t.integer "term_length"
+    t.string "term_unit"
+    t.string "processor"
+    t.string "processor_product_id"
+    t.jsonb "metadata", default: {}, null: false
+    t.string "sync_status", default: "synced", null: false
+    t.string "sync_error"
+    t.datetime "sync_attempted_at"
+    t.datetime "synced_to_processor_at"
+    t.integer "grace_days", default: 7, null: false
+    t.integer "renewal_lead_days", default: 14, null: false
+    t.boolean "manages_processor_product", default: true, null: false
+    t.string "accepted_payment_methods", default: [], null: false, array: true
+    t.string "latest_processor_event_id"
+    t.index ["id", "platform_id"], name: "idx_bt_billing_products_id_platform", unique: true
+    t.index ["platform_id", "identifier"], name: "idx_bt_billing_products_platform_identifier", unique: true, where: "(seller_id IS NULL)"
+    t.index ["platform_id", "seller_type", "seller_id", "identifier"], name: "idx_bt_billing_products_seller_identifier", unique: true, where: "(seller_id IS NOT NULL)"
+    t.index ["platform_id"], name: "idx_bt_billing_products_platform"
+    t.index ["tax_category_id"], name: "idx_bt_billing_products_tax_category"
   end
 
   create_table "better_together_billing_promotion_redemptions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -791,6 +796,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_152302) do
     t.check_constraint "credit_expires_after_days IS NULL OR credit_expires_after_days > 0", name: "chk_bt_billing_promotions_days"
     t.check_constraint "max_redemptions IS NULL OR max_redemptions > 0 AND redemptions_count <= max_redemptions", name: "chk_bt_billing_promotions_cap"
     t.check_constraint "redemptions_count >= 0", name: "chk_bt_billing_promotions_count"
+  end
+
+  create_table "better_together_billing_purchase_requirements", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.uuid "platform_id", null: false
+    t.string "dependent_type", null: false
+    t.uuid "dependent_id", null: false
+    t.string "prerequisite_type"
+    t.uuid "prerequisite_id"
+    t.string "prerequisite_kind"
+    t.string "met_by", default: "either", null: false
+    t.boolean "required", default: false, null: false
+    t.string "on_prerequisite_end", default: "keep", null: false
+    t.index ["dependent_type", "dependent_id", "prerequisite_kind"], name: "idx_bt_billing_purchase_requirements_one_kind", unique: true, where: "(prerequisite_kind IS NOT NULL)"
+    t.index ["dependent_type", "dependent_id", "prerequisite_type", "prerequisite_id"], name: "idx_bt_billing_purchase_requirements_one_specific", unique: true, where: "(prerequisite_id IS NOT NULL)"
+    t.index ["dependent_type", "dependent_id"], name: "idx_bt_billing_purchase_requirements_dependent"
+    t.index ["platform_id"], name: "idx_bt_billing_purchase_requirements_platform"
+    t.index ["prerequisite_type", "prerequisite_id"], name: "idx_bt_billing_purchase_requirements_prerequisite"
+    t.check_constraint "(prerequisite_id IS NULL) <> (prerequisite_kind IS NULL)", name: "chk_bt_billing_purchase_requirements_one_target"
   end
 
   create_table "better_together_billing_refund_requests", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -877,14 +903,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_152302) do
     t.uuid "pending_plan_id"
     t.datetime "pending_plan_requested_at"
     t.uuid "pending_plan_order_id"
+    t.uuid "price_id", null: false
+    t.uuid "pending_price_id"
     t.index ["beneficiary_type", "beneficiary_id"], name: "idx_bt_billing_sub_terms_beneficiary"
     t.index ["grace_ends_at"], name: "idx_bt_billing_sub_terms_grace", where: "(grace_ends_at IS NOT NULL)"
     t.index ["id", "platform_id"], name: "idx_bt_billing_sub_terms_id_platform", unique: true
     t.index ["pay_subscription_id"], name: "idx_bt_billing_sub_terms_subscription", unique: true
     t.index ["pending_plan_id"], name: "idx_bt_billing_terms_pending_plan"
     t.index ["pending_plan_order_id"], name: "idx_bt_billing_terms_pending_order"
+    t.index ["pending_price_id"], name: "idx_bt_billing_terms_pending_price"
     t.index ["plan_id"], name: "idx_bt_billing_sub_terms_plan"
+    t.index ["platform_id", "created_at"], name: "idx_bt_billing_sub_terms_platform_created", order: { created_at: :desc }
     t.index ["platform_id"], name: "idx_bt_billing_sub_terms_platform"
+    t.index ["price_id"], name: "idx_bt_billing_sub_terms_price"
     t.check_constraint "unit_amount_cents >= 0 AND anchor_sequence >= 0", name: "chk_bt_billing_sub_terms_amounts"
   end
 
@@ -2102,6 +2133,31 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_152302) do
     t.index ["platform_id"], name: "index_better_together_jwt_denylists_on_platform_id"
   end
 
+  create_table "better_together_membership_events", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "membership_type", null: false
+    t.uuid "membership_id", null: false
+    t.string "joinable_type", null: false
+    t.uuid "joinable_id", null: false
+    t.uuid "member_id", null: false
+    t.uuid "actor_id"
+    t.uuid "platform_id"
+    t.string "event_type", null: false
+    t.string "from_status"
+    t.string "to_status"
+    t.uuid "from_role_id"
+    t.uuid "to_role_id"
+    t.string "reason"
+    t.jsonb "metadata", default: {}, null: false
+    t.index ["actor_id"], name: "index_bt_membership_events_on_actor"
+    t.index ["joinable_type", "joinable_id", "created_at"], name: "index_bt_membership_events_on_joinable"
+    t.index ["member_id"], name: "index_bt_membership_events_on_member"
+    t.index ["membership_type", "membership_id", "created_at"], name: "index_bt_membership_events_on_membership"
+    t.index ["platform_id"], name: "index_bt_membership_events_on_platform"
+  end
+
   create_table "better_together_message_requests", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.integer "lock_version", default: 0, null: false
     t.datetime "created_at", null: false
@@ -2436,7 +2492,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_152302) do
     t.text "meta_description"
     t.string "keywords"
     t.datetime "published_at"
-    t.string "privacy", default: "public", null: false
+    t.string "privacy", default: "private", null: false
     t.string "layout"
     t.string "template"
     t.uuid "sidebar_nav_id"
@@ -2544,7 +2600,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_152302) do
     t.uuid "role_id", null: false
     t.string "status", default: "pending", null: false
     t.uuid "platform_id"
-    t.index ["joinable_id", "member_id", "role_id"], name: "unique_person_community_membership_member_role", unique: true
+    t.datetime "starts_at"
+    t.datetime "ends_at"
+    t.string "ended_reason"
+    t.string "source", default: "direct", null: false
+    t.index ["ends_at"], name: "index_better_together_person_community_memberships_on_ends_at"
+    t.index ["joinable_id", "member_id", "role_id"], name: "unique_person_community_membership_member_role", unique: true, where: "((status)::text <> 'ended'::text)"
     t.index ["joinable_id"], name: "person_community_membership_by_joinable"
     t.index ["member_id"], name: "person_community_membership_by_member"
     t.index ["platform_id"], name: "idx_on_platform_id_5fd57e5d06"
@@ -2678,7 +2739,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_152302) do
     t.uuid "joinable_id", null: false
     t.uuid "role_id", null: false
     t.string "status", default: "pending", null: false
-    t.index ["joinable_id", "member_id", "role_id"], name: "unique_person_platform_membership_member_role", unique: true
+    t.datetime "starts_at"
+    t.datetime "ends_at"
+    t.string "ended_reason"
+    t.string "source", default: "direct", null: false
+    t.index ["ends_at"], name: "index_better_together_person_platform_memberships_on_ends_at"
+    t.index ["joinable_id", "member_id", "role_id"], name: "unique_person_platform_membership_member_role", unique: true, where: "((status)::text <> 'ended'::text)"
     t.index ["joinable_id"], name: "person_platform_membership_by_joinable"
     t.index ["member_id"], name: "person_platform_membership_by_member"
     t.index ["role_id"], name: "person_platform_membership_by_role"
@@ -2748,6 +2814,33 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_152302) do
     t.index ["space_id"], name: "index_better_together_places_on_space_id"
   end
 
+  create_table "better_together_platform_associations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.uuid "operator_platform_id", null: false
+    t.uuid "managed_platform_id", null: false
+    t.uuid "delegated_from_id"
+    t.uuid "requested_by_id"
+    t.uuid "accepted_by_id"
+    t.uuid "status_changed_by_id"
+    t.string "status", default: "requested", null: false
+    t.string "relation", default: "manages", null: false
+    t.string "transport", default: "direct", null: false
+    t.jsonb "granted_scopes", default: [], null: false
+    t.datetime "expires_at"
+    t.datetime "accepted_at"
+    t.datetime "status_changed_at"
+    t.index ["accepted_by_id"], name: "idx_bt_plat_assoc_accepted_by"
+    t.index ["delegated_from_id"], name: "idx_bt_plat_assoc_parent"
+    t.index ["managed_platform_id"], name: "idx_bt_plat_assoc_managed"
+    t.index ["operator_platform_id", "managed_platform_id", "relation"], name: "idx_bt_plat_assoc_edge", unique: true
+    t.index ["operator_platform_id"], name: "idx_bt_plat_assoc_operator"
+    t.index ["requested_by_id"], name: "idx_bt_plat_assoc_requested_by"
+    t.index ["status"], name: "idx_bt_plat_assoc_status"
+    t.index ["status_changed_by_id"], name: "idx_bt_plat_assoc_changed_by"
+  end
+
   create_table "better_together_platform_connections", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.integer "lock_version", default: 0, null: false
     t.datetime "created_at", null: false
@@ -2761,8 +2854,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_152302) do
     t.jsonb "settings", default: {}, null: false
     t.string "oauth_client_id"
     t.text "oauth_client_secret_ciphertext"
-    t.text "oauth_client_secret"
     t.string "oauth_client_secret_digest"
+    t.text "oauth_client_secret"
     t.string "noise_public_key"
     t.boolean "routing_allowed", default: true, null: false
     t.index ["connection_kind"], name: "index_better_together_platform_connections_on_connection_kind"
@@ -3415,7 +3508,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_152302) do
     t.string "platform_name", null: false
     t.string "handle", null: false
     t.string "url"
-    t.string "privacy", limit: 50, default: "public", null: false
+    t.string "privacy", limit: 50, default: "private", null: false
     t.uuid "contact_detail_id", null: false
     t.uuid "platform_id"
     t.index ["contact_detail_id", "platform_name"], name: "index_bt_sma_on_contact_detail_and_platform", unique: true
@@ -3726,19 +3819,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_152302) do
     t.index ["sluggable_type", "sluggable_id"], name: "by_sluggable"
   end
 
-  create_table "friendly_id_slugs_deduplicated_backup", id: false, force: :cascade do |t|
-    t.bigint "id"
-    t.string "slug"
-    t.uuid "sluggable_id"
-    t.string "sluggable_type"
-    t.string "scope"
-    t.integer "lock_version"
-    t.datetime "created_at"
-    t.datetime "updated_at"
-    t.string "locale"
-    t.uuid "platform_id"
-  end
-
   create_table "mobility_string_translations", force: :cascade do |t|
     t.string "locale", null: false
     t.string "key", null: false
@@ -3946,10 +4026,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_152302) do
   add_foreign_key "better_together_billing_entitlement_grants", "better_together_billing_entitlements", column: ["entitlement_id", "platform_id"], primary_key: ["id", "platform_id"], name: "fk_bt_billing_ent_grants_entitlement_platform"
   add_foreign_key "better_together_billing_entitlement_grants", "better_together_platforms", column: "platform_id"
   add_foreign_key "better_together_billing_entitlements", "better_together_billing_orders", column: ["order_id", "platform_id"], primary_key: ["id", "platform_id"], name: "fk_bt_billing_entitlements_order_platform"
-  add_foreign_key "better_together_billing_entitlements", "better_together_billing_plans", column: ["plan_id", "platform_id"], primary_key: ["id", "platform_id"], name: "fk_bt_billing_entitlements_plan_platform"
+  add_foreign_key "better_together_billing_entitlements", "better_together_billing_products", column: "product_id"
   add_foreign_key "better_together_billing_entitlements", "better_together_platforms", column: "platform_id"
   add_foreign_key "better_together_billing_entitlements", "pay_subscriptions", column: ["pay_subscription_id", "platform_id"], primary_key: ["id", "platform_id"], name: "fk_bt_billing_entitlements_subscription_platform"
   add_foreign_key "better_together_billing_events", "better_together_platforms", column: "platform_id"
+  add_foreign_key "better_together_billing_grants", "better_together_billing_products", column: "product_id"
+  add_foreign_key "better_together_billing_grants", "better_together_platforms", column: "platform_id"
   add_foreign_key "better_together_billing_hosted_accounts", "better_together_platforms", column: "platform_id"
   add_foreign_key "better_together_billing_line_items", "better_together_billing_orders", column: ["order_id", "platform_id"], primary_key: ["id", "platform_id"], name: "fk_bt_billing_line_items_order_platform"
   add_foreign_key "better_together_billing_line_items", "better_together_billing_tax_categories", column: ["tax_category_id", "platform_id"], primary_key: ["id", "platform_id"], name: "fk_bt_billing_line_items_tax_category_platform"
@@ -3976,20 +4058,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_152302) do
   add_foreign_key "better_together_billing_payments", "better_together_billing_orders", column: ["order_id", "platform_id"], primary_key: ["id", "platform_id"], name: "fk_bt_billing_payments_order_platform"
   add_foreign_key "better_together_billing_payments", "better_together_platforms", column: "platform_id"
   add_foreign_key "better_together_billing_payments", "pay_charges", column: ["pay_charge_id", "platform_id"], primary_key: ["id", "platform_id"], name: "fk_bt_billing_payments_pay_charge_platform"
-  add_foreign_key "better_together_billing_plan_add_ons", "better_together_billing_plans", column: "add_on_id"
-  add_foreign_key "better_together_billing_plan_add_ons", "better_together_billing_plans", column: "plan_id"
-  add_foreign_key "better_together_billing_plan_grants", "better_together_billing_plans", column: ["plan_id", "platform_id"], primary_key: ["id", "platform_id"], name: "fk_bt_billing_plan_grants_plan_platform"
-  add_foreign_key "better_together_billing_plan_grants", "better_together_platforms", column: "platform_id"
-  add_foreign_key "better_together_billing_plans", "better_together_billing_tax_categories", column: ["tax_category_id", "platform_id"], primary_key: ["id", "platform_id"], name: "fk_bt_billing_plans_tax_category_platform"
-  add_foreign_key "better_together_billing_plans", "better_together_platforms", column: "platform_id"
+  add_foreign_key "better_together_billing_prices", "better_together_billing_products", column: "product_id"
+  add_foreign_key "better_together_billing_prices", "better_together_platforms", column: "platform_id"
   add_foreign_key "better_together_billing_processor_settings", "better_together_people", column: "acknowledged_by_id", on_delete: :nullify
   add_foreign_key "better_together_billing_processor_settings", "better_together_platforms", column: "platform_id"
+  add_foreign_key "better_together_billing_products", "better_together_platforms", column: "platform_id"
   add_foreign_key "better_together_billing_promotion_redemptions", "better_together_billing_credit_lots", column: ["credit_lot_id", "platform_id"], primary_key: ["id", "platform_id"], name: "fk_bt_billing_promo_redemptions_lot_platform"
   add_foreign_key "better_together_billing_promotion_redemptions", "better_together_billing_promotions", column: ["promotion_id", "platform_id"], primary_key: ["id", "platform_id"], name: "fk_bt_billing_promo_redemptions_promotion_platform"
   add_foreign_key "better_together_billing_promotion_redemptions", "better_together_people", column: "person_id", on_delete: :nullify
   add_foreign_key "better_together_billing_promotion_redemptions", "better_together_platforms", column: "platform_id"
   add_foreign_key "better_together_billing_promotions", "better_together_people", column: "created_by_id", on_delete: :nullify
   add_foreign_key "better_together_billing_promotions", "better_together_platforms", column: "platform_id"
+  add_foreign_key "better_together_billing_purchase_requirements", "better_together_platforms", column: "platform_id"
   add_foreign_key "better_together_billing_refund_requests", "better_together_billing_orders", column: "order_id"
   add_foreign_key "better_together_billing_refund_requests", "better_together_people", column: "decided_by_id", on_delete: :nullify
   add_foreign_key "better_together_billing_refund_requests", "better_together_people", column: "requester_id"
@@ -4001,8 +4081,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_152302) do
   add_foreign_key "better_together_billing_subscription_periods", "better_together_billing_subscription_terms", column: ["subscription_term_id", "platform_id"], primary_key: ["id", "platform_id"], name: "fk_bt_billing_sub_periods_term_platform"
   add_foreign_key "better_together_billing_subscription_periods", "better_together_platforms", column: "platform_id"
   add_foreign_key "better_together_billing_subscription_terms", "better_together_billing_orders", column: "pending_plan_order_id", on_delete: :nullify
-  add_foreign_key "better_together_billing_subscription_terms", "better_together_billing_plans", column: "pending_plan_id", on_delete: :nullify
-  add_foreign_key "better_together_billing_subscription_terms", "better_together_billing_plans", column: ["plan_id", "platform_id"], primary_key: ["id", "platform_id"], name: "fk_bt_billing_sub_terms_plan_platform"
+  add_foreign_key "better_together_billing_subscription_terms", "better_together_billing_prices", column: "pending_price_id", on_delete: :nullify
+  add_foreign_key "better_together_billing_subscription_terms", "better_together_billing_prices", column: ["price_id", "platform_id"], primary_key: ["id", "platform_id"], name: "fk_bt_billing_sub_terms_price_platform"
+  add_foreign_key "better_together_billing_subscription_terms", "better_together_billing_products", column: "pending_plan_id", on_delete: :nullify
+  add_foreign_key "better_together_billing_subscription_terms", "better_together_billing_products", column: ["plan_id", "platform_id"], primary_key: ["id", "platform_id"], name: "fk_bt_billing_sub_terms_plan_platform"
   add_foreign_key "better_together_billing_subscription_terms", "better_together_platforms", column: "platform_id"
   add_foreign_key "better_together_billing_subscription_terms", "pay_subscriptions", column: ["pay_subscription_id", "platform_id"], primary_key: ["id", "platform_id"], name: "fk_bt_billing_sub_terms_subscription_platform"
   add_foreign_key "better_together_billing_tax_categories", "better_together_platforms", column: "platform_id"
@@ -4144,6 +4226,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_152302) do
   add_foreign_key "better_together_joatu_settlements", "better_together_joatu_agreements", column: "agreement_id", on_delete: :restrict
   add_foreign_key "better_together_joatu_settlements", "better_together_platforms", column: "platform_id"
   add_foreign_key "better_together_jwt_denylists", "better_together_platforms", column: "platform_id"
+  add_foreign_key "better_together_membership_events", "better_together_people", column: "actor_id"
+  add_foreign_key "better_together_membership_events", "better_together_people", column: "member_id"
+  add_foreign_key "better_together_membership_events", "better_together_platforms", column: "platform_id"
   add_foreign_key "better_together_message_requests", "better_together_people", column: "recipient_id", on_delete: :cascade
   add_foreign_key "better_together_message_requests", "better_together_people", column: "sender_id", on_delete: :cascade
   add_foreign_key "better_together_message_requests", "better_together_platforms", column: "platform_id", on_delete: :cascade
@@ -4235,6 +4320,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_152302) do
   add_foreign_key "better_together_places", "better_together_geography_spaces", column: "space_id"
   add_foreign_key "better_together_places", "better_together_people", column: "creator_id"
   add_foreign_key "better_together_places", "better_together_platforms", column: "platform_id"
+  add_foreign_key "better_together_platform_associations", "better_together_people", column: "accepted_by_id"
+  add_foreign_key "better_together_platform_associations", "better_together_people", column: "requested_by_id"
+  add_foreign_key "better_together_platform_associations", "better_together_people", column: "status_changed_by_id"
+  add_foreign_key "better_together_platform_associations", "better_together_platform_associations", column: "delegated_from_id"
+  add_foreign_key "better_together_platform_associations", "better_together_platforms", column: "managed_platform_id"
+  add_foreign_key "better_together_platform_associations", "better_together_platforms", column: "operator_platform_id"
   add_foreign_key "better_together_platform_connections", "better_together_platforms", column: "source_platform_id"
   add_foreign_key "better_together_platform_connections", "better_together_platforms", column: "target_platform_id"
   add_foreign_key "better_together_platform_deletion_requests", "better_together_people", column: "requested_by_id"
