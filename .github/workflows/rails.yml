@@ -41,13 +41,6 @@ jobs:
       - name: Set up database schema
         run: rm -f tmp/pids/server.pid && bundle exec rails db:schema:load
       # Add or replace test runners here
-      - name: Diagnose browser smoke
-        continue-on-error: true
-        env:
-          RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
-        run: |
-          env | grep -i -E 'proxy|chrome|selenium|webdriver|display' || true
-          bundle exec rspec spec/features/browser_smoke_spec.rb -b 2>&1 | grep -v DEPRECATION | head -60
       - name: Run tests
         env:
           RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
