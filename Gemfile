@@ -16,7 +16,7 @@ gem 'better_together', '~> 0.11.0',
 # Stripe card payments for CE billing (test mode on test.communityengine.app until launch)
 gem 'better_together-stripe',
     github: 'better-together-org/better_together-stripe',
-    ref: 'ff99105503ec41e696e0eb8831c2d2d2de9e2589'
+    ref: 'cb2ea1a4cef750d7d809d498ff3fc52c6ae9f499'
 
 # Google Analytics 4, one measurement id per platform (replaces the inline GTAG_ID partial)
 gem 'better_together-google-analytics',

@@ -8,8 +8,8 @@ GIT
 
 GIT
   remote: https://github.com/better-together-org/better_together-stripe.git
-  revision: ff99105503ec41e696e0eb8831c2d2d2de9e2589
-  ref: ff99105503ec41e696e0eb8831c2d2d2de9e2589
+  revision: cb2ea1a4cef750d7d809d498ff3fc52c6ae9f499
+  ref: cb2ea1a4cef750d7d809d498ff3fc52c6ae9f499
   specs:
     better_together-stripe (0.1.0)
       better_together (>= 0.11.0)
