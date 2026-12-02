@@ -1106,7 +1106,7 @@ DEPENDENCIES
   ostruct
   pg (>= 0.18, < 2.0)
   pry
-  puma (~> 8.0)
+  puma (~> 8.1)
   pundit-resources (~> 1.1.6)!
   pyroscope (~> 1.1)
   rack-mini-profiler
