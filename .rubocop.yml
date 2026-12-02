@@ -9,6 +9,8 @@ AllCops:
     - 'vendor/**/*'
     - 'tmp/**/*'               # CI compat copies and build artifacts
     - 'worktrees/**/*'         # git worktrees — checked-out branches, not project source
+    - 'spec/live/**/*'         # live Stripe walks, shared with the gem repo and written to its style
+    - 'spec/support/stripe_live_harness.rb'
   NewCops: enable
 Style/StringLiterals:
   Exclude:
