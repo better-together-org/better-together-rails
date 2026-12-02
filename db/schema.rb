@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_200654) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_014313) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -500,6 +500,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_200654) do
     t.integer "tax_cents", default: 0, null: false
     t.integer "included_tax_cents", default: 0, null: false
     t.uuid "tax_category_id"
+    t.boolean "rolled_over", default: false, null: false
     t.index ["id", "platform_id"], name: "idx_bt_billing_line_items_id_platform", unique: true
     t.index ["order_id"], name: "idx_bt_billing_line_items_order"
     t.index ["platform_id"], name: "idx_bt_billing_line_items_platform"
@@ -667,6 +668,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_200654) do
     t.uuid "pay_charge_id"
     t.datetime "paid_at"
     t.datetime "failed_at"
+    t.integer "checkout_attempts", default: 0, null: false
     t.index ["id", "platform_id"], name: "idx_bt_billing_payments_id_platform", unique: true
     t.index ["order_id"], name: "idx_bt_billing_payments_order"
     t.index ["pay_charge_id"], name: "idx_bt_billing_payments_pay_charge", unique: true, where: "(pay_charge_id IS NOT NULL)"
@@ -692,10 +694,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_200654) do
     t.string "interval"
     t.integer "interval_count", default: 1, null: false
     t.string "lookup_key"
+    t.boolean "primary", default: false, null: false
+    t.string "term_end_kind", default: "length", null: false
+    t.date "term_ends_on"
+    t.date "term_starts_on"
+    t.boolean "term_repeats", default: false, null: false
+    t.string "short_first_term", default: "prorated", null: false
+    t.integer "min_days_left", default: 1, null: false
     t.index ["id", "platform_id"], name: "idx_bt_billing_prices_id_platform", unique: true
     t.index ["platform_id", "lookup_key"], name: "idx_bt_billing_prices_lookup_key", unique: true, where: "(lookup_key IS NOT NULL)"
     t.index ["platform_id"], name: "idx_bt_billing_prices_platform"
+    t.index ["product_id", "kind"], name: "idx_bt_billing_prices_one_primary", unique: true, where: "\"primary\""
     t.index ["product_id"], name: "idx_bt_billing_prices_product"
+    t.check_constraint "term_end_kind::text = 'length'::text AND term_ends_on IS NULL AND term_starts_on IS NULL AND term_repeats = false OR term_end_kind::text = 'fixed_date'::text AND term_ends_on IS NOT NULL", name: "chk_bt_billing_prices_term_end"
   end
 
   create_table "better_together_billing_processor_settings", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -905,6 +916,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_200654) do
     t.uuid "pending_plan_order_id"
     t.uuid "price_id", null: false
     t.uuid "pending_price_id"
+    t.boolean "rolled_over", default: false, null: false
     t.index ["beneficiary_type", "beneficiary_id"], name: "idx_bt_billing_sub_terms_beneficiary"
     t.index ["grace_ends_at"], name: "idx_bt_billing_sub_terms_grace", where: "(grace_ends_at IS NOT NULL)"
     t.index ["id", "platform_id"], name: "idx_bt_billing_sub_terms_id_platform", unique: true
