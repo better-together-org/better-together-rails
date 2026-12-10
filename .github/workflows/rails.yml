@@ -27,10 +27,10 @@ jobs:
       SEARCH_BACKEND: "pg_search"
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       # Add or replace dependency steps here
       - name: Install Ruby and gems
-        uses: ruby/setup-ruby@v1
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
         with:
           bundler-cache: true
       # JavaScript/feature specs use the Chrome that ships on ubuntu-latest. Do not install chromium-browser
@@ -68,9 +68,9 @@ jobs:
       SEARCH_BACKEND: "pg_search"
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Install Ruby and gems
-        uses: ruby/setup-ruby@v1
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
         with:
           bundler-cache: true
       - name: Set up database schema
@@ -82,9 +82,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Install Ruby and gems
-        uses: ruby/setup-ruby@v1
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
         with:
           bundler-cache: true
       - name: Lint Ruby files with Rubocop
@@ -98,14 +98,18 @@ jobs:
       cancel-in-progress: true
     env:
       HAS_PUSH_TOKEN: ${{ secrets.BTS_ROBOT_PUSH_TOKEN != '' }}
+    permissions:
+      contents: read
+    outputs:
+      handoff: ${{ steps.autofix.outcome == 'success' }}
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ github.head_ref || github.ref_name }}
-          token: ${{ secrets.BTS_ROBOT_PUSH_TOKEN || github.token }}
+          persist-credentials: false
       - name: Install Ruby and gems
-        uses: ruby/setup-ruby@v1
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
         with:
           bundler-cache: true
       # Normalizing (key order and formatting) is deterministic and safe to auto-fix.
@@ -119,18 +123,24 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
             git diff --stat -- config/locales
           fi
-      - name: Commit normalized locale files (GitHub-signed)
+      - name: Collect normalized locale files
         id: autofix
         if: >-
           steps.normalize.outputs.changed == 'true'
           && env.HAS_PUSH_TOKEN == 'true'
           && github.ref_name != github.event.repository.default_branch
           && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-        env:
-          GH_TOKEN: ${{ secrets.BTS_ROBOT_PUSH_TOKEN }}
-          BRANCH: ${{ github.head_ref || github.ref_name }}
         run: |
-          bin/ci-signed-commit "chore(i18n): normalize locale files" config/locales
+          out="$RUNNER_TEMP/autofix"; mkdir -p "$out"
+          git ls-files --deleted -- config/locales > "$out/deleted"
+          { git diff --name-only --diff-filter=d -- config/locales; git ls-files --others --exclude-standard -- config/locales; } \
+            | tar -czf "$out/files.tgz" -T -
+      - name: Hand the files to the commit job
+        if: steps.autofix.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: i18n-autofix
+          path: ${{ runner.temp }}/autofix
       - name: Fail if normalization could not be committed
         if: steps.normalize.outputs.changed == 'true' && steps.autofix.outcome != 'success'
         run: |
@@ -139,13 +149,54 @@ jobs:
       - name: Run i18n health checks
         run: bundle exec i18n-tasks health
 
+  # Holds the write token, so it runs no gem code: it only commits the files handed to it.
+  i18n-health-commit:
+    needs: i18n-health
+    if: always() && needs.i18n-health.outputs.handoff == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Download the changed files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: i18n-autofix
+          path: ${{ runner.temp }}/autofix
+      # From the event, not the artifact: the job that ran gem code does not choose it.
+      # If the branch has moved on, the commit is skipped and the newer run handles it.
+      - name: Checkout the commit that triggered this run
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Commit the files (GitHub-signed)
+        env:
+          GH_TOKEN: ${{ secrets.BTS_ROBOT_PUSH_TOKEN }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          set -euo pipefail
+          in="$RUNNER_TEMP/autofix"; tree="$RUNNER_TEMP/tree"; mkdir -p "$tree"
+          allowed='^config/locales/[A-Za-z0-9_./-]+\.yml$'
+          tar -tzf "$in/files.tgz" > "$in/list"
+          if grep -Evq "$allowed" "$in/list" || grep -Fq '..' "$in/list" \
+             || { [ -s "$in/deleted" ] && grep -Evq "$allowed" "$in/deleted"; }; then
+            echo "::error::Unexpected path in the files to commit"; exit 1
+          fi
+          tar -xzf "$in/files.tgz" -C "$tree"
+          if [ -n "$(find "$tree" ! -type f ! -type d)" ]; then
+            echo "::error::Only regular files can be committed"; exit 1
+          fi
+          cp -R "$tree/." .
+          while IFS= read -r f; do rm -f -- "$f"; done < "$in/deleted"
+          bin/ci-signed-commit "chore(i18n): normalize locale files" config/locales
+
   security:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Install Ruby and gems
-        uses: ruby/setup-ruby@v1
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
         with:
           bundler-cache: true
       - name: Generate binstubs
