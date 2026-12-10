@@ -54,7 +54,7 @@ gem 'connection_pool', '~> 3.0.2'
 gem 'sidekiq', '~> 8.1.7'
 
 # Error and performance monitoring with Sentry
-gem 'opentelemetry-exporter-otlp', '~> 0.37.0'
+gem 'opentelemetry-exporter-otlp', '~> 0.37.1'
 gem 'opentelemetry-instrumentation-rails', '~> 0.42.0'
 gem 'opentelemetry-instrumentation-sidekiq', '~> 0.29.0'
 gem 'opentelemetry-sdk', '~> 1.13.1'
