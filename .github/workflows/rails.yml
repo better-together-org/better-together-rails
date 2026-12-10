@@ -46,6 +46,38 @@ jobs:
           RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
         run: rm -f tmp/pids/server.pid && bundle exec rspec
 
+  sidekiq-boot:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:latest
+        ports:
+          - "5432:5432"
+        env:
+          POSTGRES_DB: rails_test
+          POSTGRES_USER: rails
+          POSTGRES_PASSWORD: password
+      redis:
+        image: redis:7-alpine
+        ports:
+          - "6379:6379"
+    env:
+      RAILS_ENV: test
+      DATABASE_URL: "postgis://rails:password@localhost:5432/rails_test"
+      REDIS_URL: "redis://localhost:6379/0"
+      SEARCH_BACKEND: "pg_search"
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+      - name: Install Ruby and gems
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+      - name: Set up database schema
+        run: bundle exec rails db:schema:load
+      - name: Boot the Sidekiq worker
+        run: bin/ci-sidekiq-boot
+
   rubocop:
     runs-on: ubuntu-latest
     steps:
