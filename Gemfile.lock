@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/better-together-org/better_together-google-analytics.git
-  revision: bad1ec0034dbe1ffb9913654de635ba30f1cd09d
+  revision: fe6fa9389ae05718424597bbdfac96a612ed29ac
   branch: main
   specs:
     better_together-google-analytics (0.3.0)
