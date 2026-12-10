@@ -19,6 +19,9 @@ volumes:
 x-env-info: &env-info
   env_file:
     - './.env.dev'
+    # Stripe TEST keys, gitignored (copy .env.stripe.example). Optional so the stack still starts without billing.
+    - path: './.env.stripe'
+      required: false
     # - './.env'
 
 x-app-shared: &app-shared
@@ -78,6 +81,21 @@ services:
       - "6382:6379"
     volumes:
       - bt-redis:/data
+
+  stripe-cli:
+    # Started by bin/dc whenever STRIPE_PRIVATE_KEY is in .env.stripe. Forwards test-mode webhooks to the app's Pay route.
+    # Pay mirrors charges, customers and subscriptions from events of its own, so every snapshot event is forwarded.
+    image: stripe/stripe-cli:v1.55.17
+    container_name: better-together-rails-stripe-cli
+    restart: unless-stopped
+    command: >
+      listen
+      --all-snapshot
+      --forward-to ${STRIPE_FORWARD_URL:-http://app:3001/pay/webhooks/stripe}
+    environment:
+      STRIPE_API_KEY: ${STRIPE_PRIVATE_KEY:-}
+    profiles:
+      - stripe
 
   sidekiq:
     <<: *app-shared
