@@ -188,10 +188,10 @@ GEM
     aes_key_wrap (1.1.0)
     anonymous_loader (0.1.5)
       version_gem (~> 1.1, >= 1.1.17)
-    asset_sync (2.19.4)
+    asset_sync (2.20.0)
       activemodel (>= 4.1.0)
       cgi
-      fog-core
+      fog-core (>= 2.7.0)
       mime-types (>= 2.99)
       unf
     ast (2.4.3)
@@ -355,7 +355,7 @@ GEM
     et-orbi (1.4.2)
       tzinfo
     event_stream_parser (1.0.1)
-    excon (1.10.0)
+    excon (1.13.0)
     execjs (2.10.0)
     factory_bot (6.5.5)
       activesupport (>= 6.1.0)
@@ -390,9 +390,9 @@ GEM
       fog-core (~> 2.6)
       fog-json (~> 1.1)
       fog-xml (~> 0.1)
-    fog-core (2.6.0)
+    fog-core (2.7.0)
       builder
-      excon (~> 1.0)
+      excon (~> 1.10)
       formatador (>= 0.2, < 2.0)
       mime-types
     fog-json (1.5.0)
@@ -529,10 +529,10 @@ GEM
     matrix (0.4.3)
     memory_profiler (1.1.0)
     method_source (1.1.0)
-    mime-types (3.7.0)
+    mime-types (3.7.1)
       logger
       mime-types-data (~> 3.2025, >= 3.2025.0507)
-    mime-types-data (3.2026.1103)
+    mime-types-data (3.2026.1202)
     mini_mime (1.1.5)
     minitest (6.1.0)
       drb (~> 2.0)
