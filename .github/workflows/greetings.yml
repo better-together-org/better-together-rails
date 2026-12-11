@@ -8,7 +8,7 @@ jobs:
     if: ${{ !contains(fromJSON('["bettertogether-bts-robot","dependabot[bot]"]'), github.event.pull_request.user.login || github.event.issue.user.login) }}
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/first-interaction@v3
+    - uses: actions/first-interaction@1c4688942c71f71d4f5502a26ea67c331730fa4d # v3
       with:
         repo_token: ${{ secrets.GITHUB_TOKEN }}
         issue_message: 'Thanks for helping us all be Better Together! It looks like this is your first time creating an issue in this repository. Please be sure to read the code of conduct and take a look for existing issues when you''re ready to contribute!'
