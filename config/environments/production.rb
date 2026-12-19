@@ -48,6 +48,11 @@ Rails.application.configure do # rubocop:todo Metrics/BlockLength
   # Store uploaded files — defaults to S3/MinIO; set ACTIVE_STORAGE_SERVICE=local for staging.
   config.active_storage.service = ENV.fetch('ACTIVE_STORAGE_SERVICE', 'amazon').to_sym
 
+  # Proxy ActiveStorage files through Rails instead of redirecting to pre-signed storage URLs.
+  # Required when the endpoint is internal (e.g. Garage at 172.17.0.1:3900) and browsers cannot
+  # reach it; clients also never see the storage backend URL.
+  config.active_storage.resolve_model_to_route = :rails_storage_proxy
+
   # Mount Action Cable outside main process or domain.
   # config.action_cable.mount_path = nil
   # config.action_cable.url = "wss://example.com/cable"
