@@ -18,7 +18,7 @@ gem 'better_together-stripe',
     github: 'better-together-org/better_together-stripe',
     ref: '62b1b7c7bb853a3c8140cd50dea0f94fa20bc247'
 
-# better_together-stripe pins stripe 21; Pay 13.5 and later demand stripe 22 at boot
+# better_together-stripe pins stripe 21; Pay 13.9 and later demand stripe 22 at boot
 gem 'pay', '~> 13.4.4'
 
 # Google Analytics 4, one measurement id per platform (replaces the inline GTAG_ID partial)
