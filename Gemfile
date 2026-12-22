@@ -11,15 +11,15 @@ gem 'aws-sdk-s3', require: false
 # Use the published version of better_together for production
 gem 'better_together', '~> 0.11.0',
     github: 'better-together-org/community-engine-rails',
-    ref: '3c1cdea44f0592f1247fb5098f2bd360b2fbbe65'
+    ref: 'ba2a834ef53cf1b6a0841ea6b532a488e2407075'
 
 # Stripe card payments for CE billing (test mode on test.communityengine.app until launch)
 gem 'better_together-stripe',
     github: 'better-together-org/better_together-stripe',
-    ref: '62b1b7c7bb853a3c8140cd50dea0f94fa20bc247'
+    ref: 'bcfa7f38eb74f6ca02d96229defcd8d399e87456'
 
-# better_together-stripe pins stripe 21; Pay 13.9 and later demand stripe 22 at boot
-gem 'pay', '~> 13.4.4'
+# Pay 13.9 goes with better_together-stripe's stripe 22
+gem 'pay', '~> 13.9'
 
 # Google Analytics 4, one measurement id per platform (replaces the inline GTAG_ID partial)
 gem 'better_together-google-analytics',

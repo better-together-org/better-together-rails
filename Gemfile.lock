@@ -8,18 +8,18 @@ GIT
 
 GIT
   remote: https://github.com/better-together-org/better_together-stripe.git
-  revision: 62b1b7c7bb853a3c8140cd50dea0f94fa20bc247
-  ref: 62b1b7c7bb853a3c8140cd50dea0f94fa20bc247
+  revision: bcfa7f38eb74f6ca02d96229defcd8d399e87456
+  ref: bcfa7f38eb74f6ca02d96229defcd8d399e87456
   specs:
     better_together-stripe (0.1.0)
       better_together (>= 0.11.0)
-      pay (>= 13.4)
-      stripe (~> 21.0)
+      pay (~> 13.9)
+      stripe (~> 22.0)
 
 GIT
   remote: https://github.com/better-together-org/community-engine-rails.git
-  revision: 3c1cdea44f0592f1247fb5098f2bd360b2fbbe65
-  ref: 3c1cdea44f0592f1247fb5098f2bd360b2fbbe65
+  revision: ba2a834ef53cf1b6a0841ea6b532a488e2407075
+  ref: ba2a834ef53cf1b6a0841ea6b532a488e2407075
   specs:
     better_together (0.11.0)
       active_storage_svg_sanitizer
@@ -59,7 +59,7 @@ GIT
       omniauth-google-oauth2 (~> 1.2)
       omniauth-rails_csrf_protection
       omniauth_openid_connect (~> 0.8)
-      pay (~> 13.4)
+      pay (~> 13.9)
       pg_search
       premailer-rails
       public_activity
@@ -716,7 +716,7 @@ GEM
     parser (3.3.14.0)
       ast (~> 2.4.1)
       racc
-    pay (13.4.5)
+    pay (13.9.5)
       rails (>= 7.1.0)
     pg (1.7.0-aarch64-linux)
     pg (1.7.0-x86_64-linux)
@@ -1027,7 +1027,7 @@ GEM
     stackprof (0.2.28)
     stimulus-rails (1.3.4)
       railties (>= 6.0.0)
-    stripe (21.1.0)
+    stripe (22.0.0)
       bigdecimal
       logger
     swd (2.0.3)
@@ -1148,7 +1148,7 @@ DEPENDENCIES
   opentelemetry-instrumentation-sidekiq (~> 0.29.1)
   opentelemetry-sdk (~> 1.14.0)
   ostruct
-  pay (~> 13.4.4)
+  pay (~> 13.9)
   pg (>= 0.18, < 2.0)
   pry
   puma (~> 8.2)
@@ -1402,7 +1402,7 @@ CHECKSUMS
   ostruct (0.6.3) sha256=95a2ed4a4bd1d190784e666b47b2d3f078e4a9efda2fccf18f84ddc6538ed912
   parallel (2.3.0) sha256=f75a3e904101ce6a1ccb6b8dc800cbafd42166d83330192438dcf29395167a6f
   parser (3.3.14.0) sha256=62f8f76af7b919425ee2d811880e9dcb8011ab40bfd59970dfb583141697e58f
-  pay (13.4.5) sha256=26e08b5dc2b7563ee1361d6d25331ed906500d56e71c6607e2856c4e0a04f31a
+  pay (13.9.5) sha256=a4a96e8d1b2eecd3553fb397a45da4fc23387bc63ead96fd2d04c4b0a70468f0
   pg (1.7.0-aarch64-linux) sha256=101dd3a261000eb64b03ff41a5890674b735b626dbdce88652969b59fb0b1157
   pg (1.7.0-x86_64-linux) sha256=d0a24f448b3c874c8b2658d4efbbbefce7315c228ede84f6f6f42089d1d704b6
   pg_search (2.4.0) sha256=8b0b518aad9d0dcb507f7de35c0145d495c0dbe3c6e0babeeb3b226b5981ccaf
@@ -1512,7 +1512,7 @@ CHECKSUMS
   stackprof (0.2.28) sha256=4ec2ace02f386012b40ca20ef80c030ad711831f59511da12e83b34efb0f9a04
   stimulus-rails (1.3.4) sha256=765676ffa1f33af64ce026d26b48e8ffb2e0b94e0f50e9119e11d6107d67cb06
   storext (3.3.1)
-  stripe (21.1.0) sha256=6186d4621b054621f418cf8e51fc222938ed4b0dd0bd1e61af460c6d412d423d
+  stripe (22.0.0) sha256=c0cb0cc006b03536a60e2961384d3d2b253b909e0187105c5fcb345dcb07ce49
   swd (2.0.3) sha256=4cdbe2a4246c19f093fce22e967ec3ebdd4657d37673672e621bf0c7eb770655
   sync (0.5.0) sha256=668356cc07c59ac7ed9ecf34fec3929831f179c07adb1f3e1c3b7a1609a638fd
   term-ansicolor (1.11.3) sha256=8c01ec3abd095eb94dca8aed5a127d36e594239eb525eb306259c9e930534603

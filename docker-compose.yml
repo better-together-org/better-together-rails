@@ -91,6 +91,7 @@ services:
     command: >
       listen
       --all-snapshot
+      --latest
       --forward-to ${STRIPE_FORWARD_URL:-http://app:3001/pay/webhooks/stripe}
     environment:
       STRIPE_API_KEY: ${STRIPE_PRIVATE_KEY:-}
