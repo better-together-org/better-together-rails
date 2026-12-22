@@ -56,7 +56,7 @@ gem 'sidekiq', '~> 8.1.8'
 # Error and performance monitoring with Sentry
 gem 'opentelemetry-exporter-otlp', '~> 0.37.1'
 gem 'opentelemetry-instrumentation-rails', '~> 0.42.0'
-gem 'opentelemetry-instrumentation-sidekiq', '~> 0.29.0'
+gem 'opentelemetry-instrumentation-sidekiq', '~> 0.29.1'
 gem 'opentelemetry-sdk', '~> 1.13.1'
 gem 'pyroscope', '~> 1.1'
 gem 'sentry-rails'
