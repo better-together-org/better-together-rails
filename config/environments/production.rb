@@ -74,7 +74,9 @@ Rails.application.configure do # rubocop:todo Metrics/BlockLength
   config.cache_store = :redis_cache_store, {
     redis: cache_redis_pool,
     pool: false,
-    namespace: 'cache_better_together_production'
+    namespace: 'cache_better_together_production',
+    # Entries with no expiry of their own age out, so Redis memory stays bounded.
+    expires_in: ENV.fetch('REDIS_CACHE_EXPIRES_IN_DAYS', 14).to_i.days
   }
 
   # Use a real queuing backend for Active Job (and separate queues per environment).
