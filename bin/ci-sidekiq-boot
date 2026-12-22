@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Start a real Sidekiq server and require it to stay up. Specs never boot one, so errors raised
+# only in server mode (initializer order, Redis settings, schedule loading) pass the rest of CI
+# and take the worker down on deploy. Needs a database and the Redis named by REDIS_URL.
+set -u
+
+seconds="${SIDEKIQ_BOOT_SECONDS:-45}"
+log="$(mktemp)"
+trap 'rm -f "$log"' EXIT
+
+timeout "$seconds" bundle exec sidekiq -C config/sidekiq.yml >"$log" 2>&1
+status=$?
+
+# 124: timeout had to stop it, so the server was still running.
+if [ "$status" -eq 124 ] && grep -q 'Booted Rails' "$log" && grep -q 'Schedules Loaded' "$log"; then
+  grep -E 'connecting to Redis|Booted Rails|Schedules Loaded' "$log" | sed -E 's#//[^/@]*@#//***@#'
+  echo "Sidekiq booted and ran for ${seconds}s."
+  exit 0
+fi
+
+sed -E 's#//[^/@]*@#//***@#' "$log" | head -60
+echo "Sidekiq did not stay up (exit ${status})." >&2
+exit 1

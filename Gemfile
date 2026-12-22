@@ -11,12 +11,15 @@ gem 'aws-sdk-s3', require: false
 # Use the published version of better_together for production
 gem 'better_together', '~> 0.11.0',
     github: 'better-together-org/community-engine-rails',
-    ref: 'd9a8f3e6bbc95046494708f793eedb0fedd8b21e'
+    ref: '3c1cdea44f0592f1247fb5098f2bd360b2fbbe65'
 
 # Stripe card payments for CE billing (test mode on test.communityengine.app until launch)
 gem 'better_together-stripe',
     github: 'better-together-org/better_together-stripe',
-    ref: 'cb2ea1a4cef750d7d809d498ff3fc52c6ae9f499'
+    ref: '62b1b7c7bb853a3c8140cd50dea0f94fa20bc247'
+
+# better_together-stripe pins stripe 21; Pay 13.5 and later demand stripe 22 at boot
+gem 'pay', '~> 13.4.4'
 
 # Google Analytics 4, one measurement id per platform (replaces the inline GTAG_ID partial)
 gem 'better_together-google-analytics',
@@ -38,7 +41,7 @@ gem 'ostruct'
 # Database adapter for PostgreSQL
 gem 'pg', '>= 0.18', '< 2.0'
 # Puma as the app server
-gem 'puma', '~> 8.0'
+gem 'puma', '~> 8.2'
 
 # Pundit for authorization, custom fork for Better Together
 gem 'pundit-resources', '~> 1.1.6', github: 'better-together-org/pundit-resources'
@@ -53,16 +56,16 @@ gem 'rails', '~> 8.1.0'
 # Redis for ActionCable and background jobs
 # actioncable 8.1.4+ allows redis 6 (`< 7`); older 8.1.x capped it below 6.
 # Sidekiq only needs redis-client >= 0.29.0.
-gem 'redis', '~> 6.0'
+gem 'redis', '~> 6.1'
 
 gem 'connection_pool', '~> 3.0.2'
-gem 'sidekiq', '~> 8.1.7'
+gem 'sidekiq', '~> 8.1.8'
 
 # Error and performance monitoring with Sentry
-gem 'opentelemetry-exporter-otlp', '~> 0.37.0'
+gem 'opentelemetry-exporter-otlp', '~> 0.37.1'
 gem 'opentelemetry-instrumentation-rails', '~> 0.42.0'
-gem 'opentelemetry-instrumentation-sidekiq', '~> 0.29.0'
-gem 'opentelemetry-sdk', '~> 1.13.1'
+gem 'opentelemetry-instrumentation-sidekiq', '~> 0.29.1'
+gem 'opentelemetry-sdk', '~> 1.14.0'
 gem 'pyroscope', '~> 1.1'
 gem 'sentry-rails'
 gem 'sentry-ruby'
