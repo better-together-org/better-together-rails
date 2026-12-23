@@ -11,12 +11,12 @@ gem 'aws-sdk-s3', require: false
 # Use the published version of better_together for production
 gem 'better_together', '~> 0.11.0',
     github: 'better-together-org/community-engine-rails',
-    ref: 'ba2a834ef53cf1b6a0841ea6b532a488e2407075'
+    ref: '0f560107b8e3882e08189a0a1d94d821d39e97c5'
 
 # Stripe card payments for CE billing (test mode on test.communityengine.app until launch)
 gem 'better_together-stripe',
     github: 'better-together-org/better_together-stripe',
-    ref: 'bcfa7f38eb74f6ca02d96229defcd8d399e87456'
+    ref: 'e0a596e117546a262c4b585d6ce24daa752ae0ee'
 
 # Pay 13.9 goes with better_together-stripe's stripe 22
 gem 'pay', '~> 13.9'

@@ -8,8 +8,8 @@ GIT
 
 GIT
   remote: https://github.com/better-together-org/better_together-stripe.git
-  revision: bcfa7f38eb74f6ca02d96229defcd8d399e87456
-  ref: bcfa7f38eb74f6ca02d96229defcd8d399e87456
+  revision: e0a596e117546a262c4b585d6ce24daa752ae0ee
+  ref: e0a596e117546a262c4b585d6ce24daa752ae0ee
   specs:
     better_together-stripe (0.1.0)
       better_together (>= 0.11.0)
@@ -18,8 +18,8 @@ GIT
 
 GIT
   remote: https://github.com/better-together-org/community-engine-rails.git
-  revision: ba2a834ef53cf1b6a0841ea6b532a488e2407075
-  ref: ba2a834ef53cf1b6a0841ea6b532a488e2407075
+  revision: 0f560107b8e3882e08189a0a1d94d821d39e97c5
+  ref: 0f560107b8e3882e08189a0a1d94d821d39e97c5
   specs:
     better_together (0.11.0)
       active_storage_svg_sanitizer
