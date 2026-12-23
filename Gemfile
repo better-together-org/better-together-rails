@@ -11,7 +11,7 @@ gem 'aws-sdk-s3', require: false
 # Use the published version of better_together for production
 gem 'better_together', '~> 0.11.0',
     github: 'better-together-org/community-engine-rails',
-    ref: '0f560107b8e3882e08189a0a1d94d821d39e97c5'
+    ref: '9f72f688c7038b259b42ee69daaa4f4975b6d6d5'
 
 # Stripe card payments for CE billing (test mode on test.communityengine.app until launch)
 gem 'better_together-stripe',
