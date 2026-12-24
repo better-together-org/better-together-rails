@@ -73,12 +73,13 @@
   "healthchecks": {
     "web": [
       {
-        "type": "http",
+        "type": "startup",
+        "name": "web up",
         "path": "/healthcheck",
-        "protocol": "HTTP",
-        "interval": 10,
-        "timeout": 5,
-        "max_attempts": 3
+        "initialDelay": 10,
+        "attempts": 30,
+        "wait": 5,
+        "timeout": 10
       }
     ]
   }
