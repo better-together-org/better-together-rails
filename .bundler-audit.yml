@@ -1,0 +1,5 @@
+---
+ignore:
+  # css_parser denial of service: no fixed release as of 2026-12-23. Remove once one ships.
+  - CVE-2026-152881
+  - GHSA-6ggc-xqfj-9wpf
