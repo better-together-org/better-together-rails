@@ -11,7 +11,15 @@ gem 'aws-sdk-s3', require: false
 # Use the published version of better_together for production
 gem 'better_together', '~> 0.11.0',
     github: 'better-together-org/community-engine-rails',
-    ref: '8f1f6922def9ec04340f26ba524a4154131a3188'
+    ref: '9f72f688c7038b259b42ee69daaa4f4975b6d6d5'
+
+# Stripe card payments for CE billing (test mode on test.communityengine.app until launch)
+gem 'better_together-stripe',
+    github: 'better-together-org/better_together-stripe',
+    ref: 'e0a596e117546a262c4b585d6ce24daa752ae0ee'
+
+# Pay 13.9 goes with better_together-stripe's stripe 22
+gem 'pay', '~> 13.9'
 
 # Google Analytics 4, one measurement id per platform (replaces the inline GTAG_ID partial)
 gem 'better_together-google-analytics',
@@ -113,6 +121,13 @@ group :development do
 end
 
 group :test do
+  # Community Engine's spec harness, which the Stripe live walkthroughs run inside (spec/support/stripe_live_harness.rb)
+  gem 'axe-core-capybara'
+  gem 'axe-core-rspec'
+  gem 'axe-core-selenium'
+  gem 'rails-controller-testing'
+  gem 'test-prof', require: false
+  gem 'webmock'
   # Capybara for integration testing
   gem 'capybara', '>= 2.15'
   gem 'capybara-screenshot'

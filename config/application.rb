@@ -40,6 +40,15 @@ module BetterTogether
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 7.2
 
+    # Engine models (billing tax ids, processor settings) use Active Record encryption; each environment's keys come
+    # from its encrypted credentials. A test run without config/credentials/test.key (a worktree, a fresh clone)
+    # gets fixed throwaway keys so the encrypted columns still work.
+    if Rails.env.test? && Rails.application.credentials.active_record_encryption.blank?
+      config.active_record.encryption.primary_key = '4f7f0d8d0e2b7c8f' * 4
+      config.active_record.encryption.deterministic_key = '6a8b0c1d2e3f4051' * 4
+      config.active_record.encryption.key_derivation_salt = '8c9d0e1f2a3b4c5d' * 4
+    end
+
     config.active_storage.analyzers = [
       ActiveStorage::Analyzer::ImageAnalyzer::Vips,
       ActiveStorage::Analyzer::ImageAnalyzer::ImageMagick,
