@@ -8,8 +8,8 @@ GIT
 
 GIT
   remote: https://github.com/better-together-org/community-engine-rails.git
-  revision: 8f1f6922def9ec04340f26ba524a4154131a3188
-  ref: 8f1f6922def9ec04340f26ba524a4154131a3188
+  revision: 625209f50a030553deba999a005693bf6cfe0efe
+  ref: 625209f50a030553deba999a005693bf6cfe0efe
   specs:
     better_together (0.11.0)
       active_storage_svg_sanitizer
@@ -23,7 +23,7 @@ GIT
       devise-i18n
       devise-jwt
       devise_zxcvbn
-      doorkeeper (>= 5.7, < 6.0)
+      doorkeeper (>= 5.9.9, < 6.0)
       fast-mcp (>= 1.6.0)
       font-awesome-sass (~> 6.5)
       friendly_id (>= 5.2, < 5.6)
@@ -43,7 +43,7 @@ GIT
       mobility-actiontext (~> 1.1)
       noticed
       octokit
-      omniauth (>= 2.2.0)
+      omniauth (>= 2.4.3)
       omniauth-facebook (~> 11.0)
       omniauth-github (~> 2.0.0)
       omniauth-google-oauth2 (~> 1.2)
@@ -56,7 +56,7 @@ GIT
       pundit-resources
       rack-attack
       rack-cors (>= 1.1.1, < 3.1.0)
-      rack-mini-profiler
+      rack-mini-profiler (>= 5.0.2)
       rails (>= 7.2, < 8.2)
       redcarpet (~> 3.6)
       reform-rails (>= 0.2, < 0.4)
@@ -458,7 +458,7 @@ GEM
     i18n_generators (2.2.2)
       activerecord (>= 3.0.0)
       railties (>= 3.0.0)
-    icalendar (2.13.0)
+    icalendar (2.14.0)
       base64
       ice_cube (~> 0.16)
       logger
@@ -1260,7 +1260,7 @@ CHECKSUMS
   i18n-timezones (2.3.0) sha256=6b0d0aea9ac181b057a56b4bbbbd73609e1f61bf402a05c70be34d47cf0f619d
   i18n-timezones-data (1.1.0) sha256=d98e185bdc307df7f895161d5802e144b6b454a6d92b5d3670500a94c144a9a7
   i18n_generators (2.2.2) sha256=543d7f7158f68b74f850ab7d5ac48c10113856f5cd1278b176a6c17a8232e2e5
-  icalendar (2.13.0) sha256=dbfad06c1db3e85f20fa66271fb6b500e5a8915b20f3fb84e5389659e23cf1da
+  icalendar (2.14.0) sha256=e1eec38259d66b9461c702f33d405b35258a49785e59068e7c26e987bccf68b5
   ice_cube (0.17.0) sha256=32deb45dda4b4acc53505c2f581f6d32b5afc04d29b9004769944a0df5a5fcbe
   ice_nine (0.11.2) sha256=5d506a7d2723d5592dc121b9928e4931742730131f22a1a37649df1c1e2e63db
   image_processing (2.2.0) sha256=e0cb9892a4395ac2b7bb2fac5c6f5bc63361f2f18ed08773e21fce5b111c6974
