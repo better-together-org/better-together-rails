@@ -8,4 +8,25 @@ cd "$repo_root"
 # shellcheck source=./docker-compose-env.sh
 source "$repo_root/bin/docker-compose-env.sh"
 
-USER="$(id -u)" docker compose "$@"
+stripe_cli_image="stripe/stripe-cli:v1.55.17"
+env_value() { grep -Em 1 "^$1=." .env.stripe 2>/dev/null | cut -d= -f2- | tr -d "'\"" || true; }
+
+# With a Stripe test key in .env.stripe the stripe-cli service is part of every command (bin/dc up -d keeps it forwarding webhooks).
+profile_flag=()
+stripe_key="${STRIPE_PRIVATE_KEY:-$(env_value STRIPE_PRIVATE_KEY)}"
+if [[ -n "$stripe_key" ]]; then
+  profile_flag=(--profile stripe)
+  export STRIPE_PRIVATE_KEY="$stripe_key"
+  if [[ -z "$(env_value STRIPE_SIGNING_SECRET)" ]]; then
+    echo "[bin/dc] Fetching the Stripe webhook signing secret from the Stripe CLI..." >&2
+    secret="$(timeout 60 docker run --rm -e STRIPE_API_KEY="$stripe_key" "$stripe_cli_image" listen --print-secret 2>/dev/null | tr -d '\r\n' || true)"
+    if [[ "$secret" == whsec_* ]]; then
+      sed -i "s|^STRIPE_SIGNING_SECRET=.*|STRIPE_SIGNING_SECRET=${secret}|" .env.stripe
+      echo "[bin/dc] STRIPE_SIGNING_SECRET written to .env.stripe" >&2
+    else
+      echo "[bin/dc] Warning: could not fetch a signing secret (check STRIPE_PRIVATE_KEY)" >&2
+    fi
+  fi
+fi
+
+USER="$(id -u)" docker compose "${profile_flag[@]}" "$@"
