@@ -973,7 +973,7 @@ GEM
       sidekiq (>= 7.3, < 9)
     simple_calendar (3.1.3)
       rails (>= 6.1)
-    simplecov (1.3.2)
+    simplecov (1.3.3)
     sitemap_generator (7.1.1)
       builder (~> 3.0)
     snaky_hash (2.0.9)
@@ -1440,7 +1440,7 @@ CHECKSUMS
   sidekiq (8.1.8) sha256=27cde03db00d3b683b75225733a37f9b6537ef8067e7b377e216e553d21f9104
   sidekiq-scheduler (6.0.2) sha256=1065f1a989e750849de1d23d1f34338c104ed6ec5a6dc22a2620c5af54a2d6fc
   simple_calendar (3.1.3) sha256=530146e0df7a6132cc973e337314371b4a4283509a675a5d63ae1ca089718bd5
-  simplecov (1.3.2) sha256=2a22ec1759f1b8db60881a2e038758956fc69ef93ed669be0bde0678de6d0e85
+  simplecov (1.3.3) sha256=a24750402d426b580bcc84f65058b2e290bbc230b90122dbadc685af81a3a427
   sitemap_generator (7.1.1) sha256=ab2a133d512a7b33ed713a27a9977f61d8379c9943e3b79900243fc1c4f7f81d
   snaky_hash (2.0.9) sha256=e93e6ec80632f8c8c4a3fe6e25d51eaef253e0e58dc7100f0f8370320feb3128
   spring (4.7.0) sha256=f81bf6d41f05518ed5d0128ce5c75fb6dd9c6153f158129c8b85c4461ca0b72c
