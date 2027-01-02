@@ -431,13 +431,13 @@ GEM
       activesupport (>= 7.2)
     hashie (5.2.0)
       logger
-    highline (3.1.2)
+    highline (3.1.4)
       reline
     humanize_boolean (0.0.2)
       i18n
     i18n (1.15.2)
       concurrent-ruby (~> 1.0)
-    i18n-tasks (1.2.1)
+    i18n-tasks (1.3.0)
       activesupport (>= 4.0.2)
       ast (>= 2.1.0)
       erubi
@@ -448,7 +448,7 @@ GEM
       rails-i18n
       rainbow (>= 2.2.2, < 4.0)
       ruby-progressbar (~> 1.8, >= 1.8.1)
-      terminal-table (>= 1.5.1)
+      unicode-display_width (>= 1.1, < 4)
     i18n-timezones (2.3.0)
       activesupport (>= 7.0, < 9)
       i18n (>= 1.0, < 3)
@@ -776,7 +776,7 @@ GEM
     rails-html-sanitizer (1.7.2)
       loofah (~> 2.25, >= 2.25.3)
       nokogiri (>= 1.15.7, != 1.16.7, != 1.16.6, != 1.16.5, != 1.16.4, != 1.16.3, != 1.16.2, != 1.16.1, != 1.16.0.rc1, != 1.16.0)
-    rails-i18n (8.1.0)
+    rails-i18n (8.1.2)
       i18n (>= 0.7, < 2)
       railties (>= 8.0.0, < 9)
     railties (8.1.4.1)
@@ -1003,8 +1003,6 @@ GEM
     sync (0.5.0)
     term-ansicolor (1.11.3)
       tins (~> 1)
-    terminal-table (4.0.0)
-      unicode-display_width (>= 1.1.1, < 4)
     thor (1.5.0)
     thread (0.2.2)
     thread_safe (0.3.6)
@@ -1094,7 +1092,7 @@ DEPENDENCIES
   faker
   fog-aws
   fuubar
-  i18n-tasks (~> 1.2.1)
+  i18n-tasks (~> 1.3.0)
   i18n_generators
   listen (>= 3.0.5, < 3.11)
   opentelemetry-exporter-otlp (~> 0.37.1)
@@ -1253,10 +1251,10 @@ CHECKSUMS
   googleapis-common-protos-types (1.25.0) sha256=3eac7998e9e52f506d5a68d944284b8d2f6d65d744ab92a0cdd269198a009d15
   groupdate (6.8.0) sha256=16f90ea18ca981c38e41e592416480b28353aa5e5cc3e7cb13a68b8fb5d40510
   hashie (5.2.0) sha256=357a22635195c2e3911fbbc3de9a7d528843d1f42ab0aae02171048f16332d72
-  highline (3.1.2) sha256=67cbd34d19f6ef11a7ee1d82ffab5d36dfd5b3be861f450fc1716c7125f4bb4a
+  highline (3.1.4) sha256=85a81f96bc36d777fa85b315f87f71e9badeb03d51fb9c3ae939ae3012a564c5
   humanize_boolean (0.0.2) sha256=150c0a465409f0b2390fb78a64add33767a24a13dce14c21a51d1a2f0543bd67
   i18n (1.15.2) sha256=00f9eb62412fe593b2a65a97daa75300d37abb8f7202ec748e94b6d46a9dd1b5
-  i18n-tasks (1.2.1) sha256=509b0061ecceeedbc0a28d1d9c0faecaf373982f5e087d2bc05d554fd3e26a07
+  i18n-tasks (1.3.0) sha256=51cd823b2103efed5b9a7939b17cc0b071316d485a2f6c010eaab17b2d5102c6
   i18n-timezones (2.3.0) sha256=6b0d0aea9ac181b057a56b4bbbbd73609e1f61bf402a05c70be34d47cf0f619d
   i18n-timezones-data (1.1.0) sha256=d98e185bdc307df7f895161d5802e144b6b454a6d92b5d3670500a94c144a9a7
   i18n_generators (2.2.2) sha256=543d7f7158f68b74f850ab7d5ac48c10113856f5cd1278b176a6c17a8232e2e5
@@ -1376,7 +1374,7 @@ CHECKSUMS
   rails (8.1.4.1) sha256=365c3a0ad2713bd6e60628e5e826622d4ca8dee60b5a7e560e9b20844e9650bc
   rails-dom-testing (2.3.0) sha256=8acc7953a7b911ca44588bf08737bc16719f431a1cc3091a292bca7317925c1d
   rails-html-sanitizer (1.7.2) sha256=a21ef45b7a6639fc8e2282473c547514cb86ae271616162a946bf89148fa2424
-  rails-i18n (8.1.0) sha256=52d5fd6c0abef28d84223cc05647f6ae0fd552637a1ede92deee9545755b6cf3
+  rails-i18n (8.1.2) sha256=9e034fa2b8907d5869062be3b1d2830b36600cc6b9cfb6f57f0d7dd041adf874
   railties (8.1.4.1) sha256=ff2ef4b5a62cbc89811f88be11c776e2ed71b14dd012eae6a494d37994aa9782
   rainbow (3.1.1) sha256=039491aa3a89f42efa1d6dec2fc4e62ede96eb6acd95e52f1ad581182b79bc6a
   rake (13.4.2) sha256=cb825b2bd5f1f8e91ca37bddb4b9aaf345551b4731da62949be002fa89283701
@@ -1454,7 +1452,6 @@ CHECKSUMS
   swd (2.0.3) sha256=4cdbe2a4246c19f093fce22e967ec3ebdd4657d37673672e621bf0c7eb770655
   sync (0.5.0) sha256=668356cc07c59ac7ed9ecf34fec3929831f179c07adb1f3e1c3b7a1609a638fd
   term-ansicolor (1.11.3) sha256=8c01ec3abd095eb94dca8aed5a127d36e594239eb525eb306259c9e930534603
-  terminal-table (4.0.0) sha256=f504793203f8251b2ea7c7068333053f0beeea26093ec9962e62ea79f94301d2
   thor (1.5.0) sha256=e3a9e55fe857e44859ce104a84675ab6e8cd59c650a49106a05f55f136425e73
   thread (0.2.2) sha256=0ef704d20878d4dc9090fd2e8e99282fdc7bb047b2ee53fe15916bdfd97776f5
   thread_safe (0.3.6) sha256=9ed7072821b51c57e8d6b7011a8e282e25aeea3a4065eab326e43f66f063b05a
